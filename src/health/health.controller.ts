@@ -1,6 +1,8 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 
+@SkipThrottle() // keep-warm 핑·FE 헬스체크 대기
 @ApiTags('health')
 @Controller('health')
 export class HealthController {

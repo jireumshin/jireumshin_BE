@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { GeminiBudgetService } from "./gemini-budget.service";
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { isTie } from "./verdict.service";
 import type { JurorVote, JuryOpinion } from "./verdict.service";
@@ -223,7 +224,10 @@ const FINALIZE_SCHEMA: Schema = {
 export class DefenseService {
   private readonly logger = new Logger(DefenseService.name);
 
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    private readonly budget: GeminiBudgetService,
+  ) {}
 
   /** 판결 직후 배심원 게이지 초기값 — 각자의 표에서 파생. */
   static initialGauges(jury: JuryOpinion[]): Record<string, number> {
@@ -239,7 +243,7 @@ export class DefenseService {
 
   /** 비교 변론: 추가 진술 하나로 A·B 점수를 동시에 재평가한다. */
   async evaluateVersus(input: VersusDefenseInput): Promise<VersusReaction[]> {
-    const apiKey = this.config.get<string>("GEMINI_API_KEY");
+    const apiKey = this.budget.take();
     if (!apiKey) {
       return this.evaluateVersusRuleBased(input);
     }
@@ -338,10 +342,10 @@ export class DefenseService {
 
   /**
    * 변론을 심리해 배심원별 반응·게이지 변화량을 만든다.
-   * GEMINI_API_KEY가 있으면 Gemini, 없거나 실패하면 규칙기반으로 폴백.
+   * GEMINI_API_KEY가 있고 시간당 예산이 남으면 Gemini, 없거나 실패하면 규칙기반으로 폴백.
    */
   async evaluate(input: DefenseInput): Promise<JurorReaction[]> {
-    const apiKey = this.config.get<string>("GEMINI_API_KEY");
+    const apiKey = this.budget.take();
     if (!apiKey) {
       return this.evaluateRuleBased(input);
     }
@@ -403,7 +407,7 @@ export class DefenseService {
    * 키가 없거나 실패하면 null — 호출부가 최근 반응·규칙기반 요지로 폴백.
    */
   async finalize(input: FinalizeInput): Promise<FinalizeResult | null> {
-    const apiKey = this.config.get<string>("GEMINI_API_KEY");
+    const apiKey = this.budget.take();
     if (!apiKey) return null;
     try {
       const ai = new GoogleGenAI({ apiKey });

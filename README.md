@@ -27,6 +27,7 @@ yarn start:dev                                    # http://localhost:4000
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | 로컬 전용 임의 문자열, `7d` (서버 기동에 필수) |
 | `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `KAKAO_REDIRECT_URI` | 카카오 로그인 (`http://localhost:4000/auth/kakao/callback`) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | 배심원 판결. 없으면 규칙기반 폴백 |
+| `GEMINI_HOURLY_BUDGET` | 선택. 서버 전체 Gemini 시간당 호출 한도(기본 300). 넘으면 규칙기반 폴백 |
 | `RESEND_API_KEY` 또는 `SMTP_HOST/PORT/USER/PASS`, `MAIL_FROM` | 메일 발송 |
 | `AWS_REGION`, `S3_ENDPOINT`, `S3_UPLOAD_BUCKET`, `S3_PUBLIC_BASE_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | 이미지 업로드 (Supabase Storage, S3 호환) |
 | `CRON_SECRET` | `/internal/follow-up-reminders` 호출 인증 |

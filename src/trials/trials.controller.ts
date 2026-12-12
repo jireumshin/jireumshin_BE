@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Request } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
@@ -21,12 +22,15 @@ import { MessageVisibilityDto } from './dto/message-visibility.dto';
 import { DefenseDto } from './dto/defense.dto';
 import { TrialsService } from './trials.service';
 
+const HOUR_MS = 60 * 60 * 1000;
+
 @ApiTags('trials')
 @Controller('trials')
 export class TrialsController {
   constructor(private readonly trialsService: TrialsService) {}
 
   @Post()
+  @Throttle({ default: { limit: 20, ttl: HOUR_MS } }) // 기소: 시간당 20회
   @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: '기소 접수 (로그인 시 본인 판례로 연결)' })
   create(@Body() dto: CreateTrialDto, @Req() req: Request) {
@@ -137,12 +141,14 @@ export class TrialsController {
   }
 
   @Post(':id/verdict')
+  @Throttle({ default: { limit: 30, ttl: HOUR_MS } }) // Gemini 판결: 시간당 30회
   @ApiOperation({ summary: '심리 실행 후 판결 (멱등)' })
   judge(@Param('id') id: string) {
     return this.trialsService.judge(id);
   }
 
   @Post(':id/defense')
+  @Throttle({ default: { limit: 60, ttl: HOUR_MS } }) // Gemini 변론: 시간당 60회
   @ApiOperation({ summary: '배심원 변론 한 라운드 (판결 후 설득)' })
   defend(@Param('id') id: string, @Body() dto: DefenseDto) {
     return this.trialsService.defend(id, dto);

@@ -22,5 +22,6 @@ import { KakaoService } from './kakao.service';
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, KakaoService],
+  exports: [JwtModule], // 전역 호출 제한(ThrottlerModule)이 로그인 쿠키 검증에 사용
 })
 export class AuthModule {}

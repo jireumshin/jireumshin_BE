@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { GeminiBudgetService } from "./gemini-budget.service";
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
 
 export type JurorVote = "GUILTY" | "NOT_GUILTY";
@@ -282,14 +283,17 @@ type VerdictData = {
 export class VerdictService {
   private readonly logger = new Logger(VerdictService.name);
 
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    private readonly budget: GeminiBudgetService,
+  ) {}
 
   /**
    * 기소 내용을 심리해 판결을 생성한다.
-   * GEMINI_API_KEY가 있으면 Gemini 페르소나 판결, 없거나 실패하면 규칙기반으로 폴백.
+   * GEMINI_API_KEY가 있고 시간당 예산이 남으면 Gemini 페르소나 판결, 없거나 실패하면 규칙기반으로 폴백.
    */
   async deliberate(input: DeliberateInput): Promise<Judgment> {
-    const apiKey = this.config.get<string>("GEMINI_API_KEY");
+    const apiKey = this.budget.take();
     if (!apiKey) {
       return this.deliberateRuleBased(input);
     }
@@ -307,10 +311,10 @@ export class VerdictService {
 
   /**
    * A vs B 비교 심리 (VERSUS). 1회 호출로 두 물건을 동시 채점·비교한다.
-   * GEMINI_API_KEY가 있으면 Gemini, 없거나 실패하면 규칙기반으로 폴백.
+   * GEMINI_API_KEY가 있고 시간당 예산이 남으면 Gemini, 없거나 실패하면 규칙기반으로 폴백.
    */
   async deliberateVersus(input: VersusInput): Promise<VersusJudgment> {
-    const apiKey = this.config.get<string>("GEMINI_API_KEY");
+    const apiKey = this.budget.take();
     if (!apiKey) {
       return this.deliberateVersusRuleBased(input);
     }

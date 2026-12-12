@@ -8,11 +8,14 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
 import { UploadsService } from './uploads.service';
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5MB (클라에서 압축 후 전송)
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+const HOUR_MS = 60 * 60 * 1000;
 
 @ApiTags('uploads')
 @Controller('uploads')
@@ -20,6 +23,7 @@ export class UploadsController {
   constructor(private readonly uploads: UploadsService) {}
 
   @Post('image')
+  @Throttle({ default: { limit: 20, ttl: HOUR_MS } }) // 사진 업로드: 시간당 20회
   @UseGuards(OptionalJwtAuthGuard) // 익명 기소도 사진을 올릴 수 있어야 함
   @ApiOperation({ summary: '상품 이미지 업로드' })
   @ApiConsumes('multipart/form-data')

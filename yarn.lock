@@ -1361,6 +1361,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@nestjs/throttler@npm:^6.8.0":
+  version: 6.8.0
+  resolution: "@nestjs/throttler@npm:6.8.0"
+  peerDependencies:
+    "@nestjs/common": ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0
+    "@nestjs/core": ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0
+    reflect-metadata: ^0.1.13 || ^0.2.0
+  checksum: bf236088d8dc53deb8d700fac5fd23d0755c43bc07d2f86d2121e6aa5e6cafd3f0de0a9e6f2b8cd004306afbbae04d47053baafe1a9d9918d101193ed3b9b2c6
+  languageName: node
+  linkType: hard
+
 "@nuxtjs/opencollective@npm:0.3.2":
   version: 0.3.2
   resolution: "@nuxtjs/opencollective@npm:0.3.2"
@@ -5047,6 +5058,7 @@ __metadata:
     "@nestjs/schedule": ^6.1.3
     "@nestjs/schematics": ^10.1.4
     "@nestjs/swagger": ^8.1.1
+    "@nestjs/throttler": ^6.8.0
     "@prisma/client": ^6
     "@types/cookie-parser": ^1.4.10
     "@types/express": ^5.0.0
