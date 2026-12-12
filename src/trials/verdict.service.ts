@@ -135,7 +135,7 @@ const INNO_WORDS = [
   "이사",
 ];
 
-// 배심원 페르소나 — kind는 규칙기반 성향 보정 키. 상세 캐릭터는 SYSTEM_PROMPT 참고(docs/persona_prd.md 기반)
+// 배심원 페르소나 — kind는 규칙기반 성향 보정 키. 상세 캐릭터는 SYSTEM_PROMPT 참고(FE docs/prd.md 4장 기반)
 const JURORS = [
   { juror: "가성비요정", emoji: "🐿️", kind: "value" },
   { juror: "텅장지킴이", emoji: "🧘", kind: "saver" },
@@ -145,7 +145,7 @@ const JURORS = [
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
-// 배심원 페르소나 판결용 시스템 프롬프트 (매 요청 동일). docs/persona_prd.md 기반.
+// 배심원 페르소나 판결용 시스템 프롬프트 (매 요청 동일). FE docs/prd.md 4장 기반.
 const SYSTEM_PROMPT = `너는 "지름신 재판소"의 심리 진행자다. 사용자가 사려는 물건을 배심원 4명이 심리해서 살지 말지를 판결한다.
 
 - 유죄(GUILTY) = "사지 마", 무죄(NOT_GUILTY) = "사도 돼".
