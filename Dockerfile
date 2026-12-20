@@ -1,7 +1,8 @@
 # ---------- build stage ----------
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
-RUN corepack enable
+# Node 25+ 이미지에는 corepack이 기본 포함되지 않음 → 설치 후 활성화 (packageManager: yarn@3.6.4)
+RUN npm install -g corepack@0.37.0 && corepack enable
 
 COPY package.json yarn.lock .yarnrc.yml ./
 RUN yarn install --immutable
@@ -11,10 +12,11 @@ RUN yarn prisma generate
 RUN yarn build
 
 # ---------- production stage ----------
-FROM node:20-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-RUN corepack enable
+# Node 25+ 이미지에는 corepack이 기본 포함되지 않음 → 설치 후 활성화 (packageManager: yarn@3.6.4)
+RUN npm install -g corepack@0.37.0 && corepack enable
 
 COPY package.json yarn.lock .yarnrc.yml ./
 # 런타임 의존성만 설치 (devDeps 제외로 이미지 대폭 축소). prisma CLI는 deps로 옮겨 migrate 유지.

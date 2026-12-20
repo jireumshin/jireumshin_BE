@@ -4,7 +4,7 @@
 
 ## 로컬 실행
 
-요구 사항: Node 20, Docker, Yarn 3 (`corepack enable`)
+요구 사항: Node 26 (`.node-version`, fnm이 자동 전환), Docker, Yarn 3 (`corepack enable`)
 
 ```bash
 docker compose -f docker-compose.dev.yml up -d   # 로컬 Postgres (localhost:5432, db=jireumshin)
