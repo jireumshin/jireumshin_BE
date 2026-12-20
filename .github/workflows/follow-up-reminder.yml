@@ -8,8 +8,12 @@ on:
 jobs:
   trigger:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      # Render 무료 인스턴스가 잠들어 있으면 첫 요청에 ~1분 걸림 → 넉넉한 타임아웃 + 재시도
+      # Render 무료 인스턴스가 잠들어 있으면 첫 요청에 ~1분 걸리고, 깨우는 동안 429(hibernate-rate-limited)를 반환
+      # → /health로 먼저 깨운 뒤(약 5분간 재시도) 알림 발송
+      - name: Wake server
+        run: curl -fsS --max-time 90 --retry 8 --retry-delay 30 --retry-all-errors https://api.jireumshin.shop/health
       - name: Trigger follow-up reminders
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
